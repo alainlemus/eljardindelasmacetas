@@ -229,6 +229,91 @@ function stopBubbles() {
     if (bubbleCanvas) bubbleCanvas.style.display = 'none';
 }
 
+// ───────────── Nieve (temporada navideña: <body data-season="christmas">) ─────────────
+// En Navidad la nieve sustituye a las burbujas; el mismo botón la apaga.
+const isChristmas = document.body?.dataset.season === 'christmas';
+let snowCanvas = null;
+let snowCtx = null;
+let flakes = [];
+let snowRaf = null;
+
+function newFlake(initial = false) {
+    const r = 1.2 + Math.random() * 3.2;
+    return {
+        x: Math.random() * window.innerWidth,
+        y: initial ? Math.random() * window.innerHeight : -10 - Math.random() * 80,
+        r,
+        vy: 0.35 + r * 0.22 + Math.random() * 0.3,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.01 + Math.random() * 0.015,
+        swayAmp: 0.3 + Math.random() * 0.6,
+        alpha: 0.55 + Math.random() * 0.4,
+    };
+}
+
+function resizeSnow() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    snowCanvas.width = window.innerWidth * dpr;
+    snowCanvas.height = window.innerHeight * dpr;
+    snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function flakeCount() {
+    return Math.max(35, Math.min(110, Math.round(window.innerWidth / 13)));
+}
+
+function stepSnow() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    snowCtx.clearRect(0, 0, w, h);
+    while (flakes.length < flakeCount()) flakes.push(newFlake());
+
+    for (let i = flakes.length - 1; i >= 0; i--) {
+        const f = flakes[i];
+        f.y += f.vy;
+        f.sway += f.swaySpeed;
+        f.x += Math.sin(f.sway) * f.swayAmp;
+        if (f.y > h + 10 || f.x < -20 || f.x > w + 20) {
+            flakes[i] = newFlake();
+            continue;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+        snowCtx.shadowColor = 'rgba(120,150,180,0.55)'; // se distingue sobre el fondo crema
+        snowCtx.shadowBlur = 3;
+        snowCtx.fill();
+    }
+    snowRaf = requestAnimationFrame(stepSnow);
+}
+
+function startSnow() {
+    if (snowCanvas) {
+        snowCanvas.style.display = '';
+        if (!snowRaf) snowRaf = requestAnimationFrame(stepSnow);
+        return;
+    }
+    snowCanvas = document.createElement('canvas');
+    snowCanvas.id = 'fx-snow';
+    snowCanvas.setAttribute('aria-hidden', 'true');
+    document.body.append(snowCanvas);
+    snowCtx = snowCanvas.getContext('2d');
+    resizeSnow();
+    window.addEventListener('resize', resizeSnow);
+    flakes = Array.from({ length: flakeCount() }, () => newFlake(true));
+    snowRaf = requestAnimationFrame(stepSnow);
+}
+
+function stopSnow() {
+    if (snowRaf) cancelAnimationFrame(snowRaf);
+    snowRaf = null;
+    if (snowCanvas) snowCanvas.style.display = 'none';
+}
+
+/** Efecto de fondo de la temporada: nieve en Navidad, burbujas el resto del año. */
+function startAmbient() { if (isChristmas) startSnow(); else startBubbles(); }
+function stopAmbient() { if (isChristmas) stopSnow(); else stopBubbles(); }
+
 /** Revienta (con salpicadura) la burbuja que esté bajo el clic o toque. */
 function popBubbleAt(x, y) {
     if (!fxEnabled || !bubbleCanvas) return;
@@ -312,17 +397,18 @@ function setupToggle() {
     if (!btn) return;
     const apply = () => {
         btn.setAttribute('aria-pressed', String(fxEnabled));
-        btn.title = fxEnabled ? 'Desactivar burbujas y confeti' : 'Activar burbujas y confeti';
+        const what = isChristmas ? 'nieve y confeti' : 'burbujas y confeti';
+        btn.title = (fxEnabled ? 'Desactivar ' : 'Activar ') + what;
     };
     apply();
     btn.addEventListener('click', () => {
         fxEnabled = !fxEnabled;
         store.set('fx', fxEnabled ? 'on' : 'off');
         if (fxEnabled) {
-            startBubbles();
+            startAmbient();
             confettiBurst(btn.getBoundingClientRect().left + 20, btn.getBoundingClientRect().top, 50);
         } else {
-            stopBubbles();
+            stopAmbient();
             pieces = [];
         }
         apply();
@@ -337,7 +423,7 @@ function init() {
     setupToggle();
 
     if (fxEnabled) {
-        startBubbles();
+        startAmbient();
         // Lluvia de confeti de bienvenida, una vez por sesión y solo en la portada.
         let seen = null;
         try { seen = sessionStorage.getItem('fx-welcome'); } catch { /* sin almacenamiento */ }
@@ -350,8 +436,13 @@ function init() {
 
 // Pausa las burbujas si la pestaña no se ve (ahorra batería).
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { if (bubbleRaf) { cancelAnimationFrame(bubbleRaf); bubbleRaf = null; } }
-    else if (fxEnabled && bubbleCanvas) { bubbleRaf = bubbleRaf || requestAnimationFrame(stepBubbles); }
+    if (document.hidden) {
+        if (bubbleRaf) { cancelAnimationFrame(bubbleRaf); bubbleRaf = null; }
+        if (snowRaf) { cancelAnimationFrame(snowRaf); snowRaf = null; }
+    } else if (fxEnabled) {
+        if (bubbleCanvas && !isChristmas) bubbleRaf = bubbleRaf || requestAnimationFrame(stepBubbles);
+        if (snowCanvas && isChristmas) snowRaf = snowRaf || requestAnimationFrame(stepSnow);
+    }
 });
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
