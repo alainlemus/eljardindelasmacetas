@@ -34,7 +34,17 @@
                 <p class="text-[11px] font-bold uppercase tracking-wide text-leaf-600">{{ $figure->category->name }}</p>
             @endif
             <h3 class="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug">{{ $figure->name }}</h3>
-            <p class="mt-auto pt-2 font-display text-xl font-semibold text-berry-600 tabular-nums">{{ $figure->formatted_price }}</p>
+            @if ($promo = $figure->active_promotion)
+                <div class="mt-auto pt-2">
+                    <span class="inline-block rounded-full bg-berry-500 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">{{ $promo->name }}</span>
+                    <p class="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                        <span class="font-display text-xl font-semibold text-berry-600">{{ $figure->formatted_final_price }}</span>
+                        <s class="text-sm font-semibold text-clay-800/50" aria-label="Precio normal {{ $figure->formatted_price }}">{{ $figure->formatted_price }}</s>
+                    </p>
+                </div>
+            @else
+                <p class="mt-auto pt-2 font-display text-xl font-semibold text-berry-600 tabular-nums">{{ $figure->formatted_price }}</p>
+            @endif
         </div>
     </a>
 

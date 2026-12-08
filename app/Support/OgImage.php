@@ -29,7 +29,7 @@ class OgImage
     public static function path(Figure $figure): string
     {
         $disk = Storage::disk('local');
-        $file = sprintf('og/%s-%s.jpg', $figure->slug, md5($figure->updated_at?->timestamp.'|'.$figure->image.'|'.$figure->price.'|'.$figure->name));
+        $file = sprintf('og/%s-%s.jpg', $figure->slug, md5($figure->updated_at?->timestamp.'|'.$figure->image.'|'.$figure->price.'|'.$figure->final_price.'|'.$figure->name));
 
         if (! $disk->exists($file)) {
             foreach ($disk->files('og') as $old) {
@@ -104,7 +104,7 @@ class OgImage
 
         // Precio
         if ($figure->price > 0) {
-            static::text($im, 54, 56, $lineY + 24, $berry, self::FONT_DISPLAY, $figure->formatted_price);
+            static::text($im, 54, 56, $lineY + 24, $berry, self::FONT_DISPLAY, $figure->formatted_final_price);
             $lineY += 74;
         }
 

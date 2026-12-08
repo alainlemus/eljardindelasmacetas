@@ -31,6 +31,9 @@ class FigureResource extends JsonResource
             'is_low_stock' => $this->is_low_stock,
             'sales_count' => $this->when($isAdmin, $this->sales_count ?? 0),
             'formatted_price' => $this->formatted_price,
+            // Promoción vigente del panel (null si no aplica a esta figura); price sigue siendo el normal.
+            'promo_price' => $this->promo_price,
+            'promo_name' => $this->active_promotion?->name,
             'category' => $this->whenLoaded('category'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

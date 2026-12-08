@@ -131,6 +131,31 @@ class Figure extends Model
         return '$'.number_format($this->price, 2);
     }
 
+    /** Promoción vigente que baja el precio de esta figura, o null. */
+    public function getActivePromotionAttribute(): ?Promotion
+    {
+        $promo = Promotion::current();
+
+        return $promo?->appliesTo($this) ? $promo : null;
+    }
+
+    /** Precio de promoción si aplica, o null. El precio normal (price) no cambia. */
+    public function getPromoPriceAttribute(): ?string
+    {
+        return $this->active_promotion?->price;
+    }
+
+    /** Lo que paga el cliente hoy: el de promoción si aplica, si no el normal. */
+    public function getFinalPriceAttribute(): string
+    {
+        return $this->promo_price ?? (string) $this->price;
+    }
+
+    public function getFormattedFinalPriceAttribute(): string
+    {
+        return '$'.number_format((float) $this->final_price, 2);
+    }
+
     /** @return list<string> URLs de todas las fotos (principal primero). */
     public function getGalleryAttribute(): array
     {
@@ -157,6 +182,11 @@ class Figure extends Model
 
     public function shareText(string $intro): string
     {
-        return $intro."\n\n".$this->name."\nPrecio: ".$this->formatted_price."\n".route('catalog.product', $this->slug);
+        $promo = $this->active_promotion;
+        $price = $promo
+            ? $this->formatted_final_price.' ('.$promo->name.', antes '.$this->formatted_price.')'
+            : $this->formatted_price;
+
+        return $intro."\n\n".$this->name."\nPrecio: ".$price."\n".route('catalog.product', $this->slug);
     }
 }

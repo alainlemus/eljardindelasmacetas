@@ -75,16 +75,25 @@ class SocialLink extends Model
         return static::hydrate(is_array($rows) ? $rows : [])->toBase();
     }
 
-    /** Número (solo dígitos) al que llegan los pedidos, o null si no hay WhatsApp activo. */
+    /** Número (solo dígitos, con lada del país) al que llegan los pedidos, o null si no hay WhatsApp activo. */
     public static function whatsappNumber(): ?string
     {
-        return static::active()->firstWhere('platform', 'whatsapp')?->phone ?: null;
+        return static::withCountryCode(static::active()->firstWhere('platform', 'whatsapp')?->phone) ?: null;
+    }
+
+    /**
+     * wa.me exige la lada del país: un número mexicano de 10 dígitos capturado sin ella
+     * (p. ej. 7751102407) abre un chat inexistente, así que se le antepone el 52.
+     */
+    public static function withCountryCode(?string $phone): ?string
+    {
+        return $phone !== null && strlen($phone) === 10 ? '52'.$phone : $phone;
     }
 
     public function getHrefAttribute(): ?string
     {
         return $this->platform === 'whatsapp'
-            ? ($this->phone ? 'https://wa.me/'.$this->phone : null)
+            ? ($this->phone ? 'https://wa.me/'.static::withCountryCode($this->phone) : null)
             : $this->url;
     }
 
