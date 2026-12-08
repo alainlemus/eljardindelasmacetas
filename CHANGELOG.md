@@ -12,6 +12,11 @@ a `main`, la GitHub Action `release.yml` crea la etiqueta `vX.Y.Z` y el Release 
 estas notas. Fuera de producción la versión se muestra como `vX.Y.Z-dev · commit`.
 El encabezado de cada sección debe ser exacto: `## [X.Y.Z] - AAAA-MM-DD`.
 
+## [1.9.0] - 2026-12-07
+
+### Agregado
+- Decoración navideña en el catálogo del 1 de diciembre al 6 de enero (hora de México), que se enciende y se apaga sola cada año: nieve cayendo en lugar de las burbujas, serie de luces de colores colgando del encabezado y un arbolito con esferas que parpadean en la portada. El botón ❄️ apaga la nieve igual que las burbujas, y se respeta la opción de "reducir movimiento" del teléfono.
+
 ## [1.8.0] - 2026-12-07
 
 ### Agregado

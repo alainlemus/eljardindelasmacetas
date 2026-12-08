@@ -48,7 +48,8 @@
     @stack('jsonld')
 </head>
 
-<body class="min-h-screen">
+@php($christmas = \App\Support\Season::isChristmas())
+<body class="min-h-screen" @if ($christmas) data-season="christmas" @endif>
     <a href="#contenido" class="sr-only z-[80] rounded-full bg-white px-4 py-2 font-bold text-leaf-700 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
 
     <header class="sticky top-0 z-50 border-b border-cream-200 bg-cream-50/90 backdrop-blur">
@@ -63,6 +64,14 @@
                 <span class="hidden sm:inline">Compartir catálogo</span>
             </a>
         </div>
+        @if ($christmas)
+            {{-- Serie de luces navideñas colgando del encabezado (1 dic – 6 ene) --}}
+            <div class="xmas-lights" aria-hidden="true">
+                @for ($i = 0; $i < 45; $i++)
+                    <i style="left: {{ 24 + $i * 48 }}px; --c: {{ ['#f5b92e', '#e8403a', '#3bb54a', '#3b8fe8'][$i % 4] }}; --delay: {{ ($i % 4) * 0.35 }}s"></i>
+                @endfor
+            </div>
+        @endif
     </header>
 
     <main id="contenido" class="fx-layer">@yield('content')</main>
@@ -86,8 +95,8 @@
         <p class="mt-4">© {{ date('Y') }} Todos los derechos reservados <span class="font-mono text-xs" title="Versión del sistema">· {{ \App\Support\AppVersion::label() }}</span></p>
     </footer>
 
-    <button id="fx-toggle" type="button" aria-pressed="true" aria-label="Burbujas y confeti"
-        class="fx-toggle fixed left-4 z-50 {{ trim($__env->yieldContent('toggle_pos')) ?: 'bottom-5' }} flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl shadow-lg ring-1 ring-cream-200 md:bottom-5!">✨</button>
+    <button id="fx-toggle" type="button" aria-pressed="true" aria-label="{{ $christmas ? 'Nieve y confeti' : 'Burbujas y confeti' }}"
+        class="fx-toggle fixed left-4 z-50 {{ trim($__env->yieldContent('toggle_pos')) ?: 'bottom-5' }} flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl shadow-lg ring-1 ring-cream-200 md:bottom-5!">{{ $christmas ? '❄️' : '✨' }}</button>
 
     @stack('scripts')
 </body>

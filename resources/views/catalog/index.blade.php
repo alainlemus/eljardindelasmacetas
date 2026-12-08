@@ -82,7 +82,32 @@
             <span class="hero-leaf pointer-events-none absolute right-40 top-6 hidden text-2xl md:block" style="--d:7s;--delay:-2s" aria-hidden="true">🌱</span>
             <span class="hero-leaf pointer-events-none absolute left-[46%] bottom-4 hidden text-2xl md:block" style="--d:6s;--delay:-3s" aria-hidden="true">🌸</span>
 
-            <div class="relative flex flex-col items-center gap-6 text-center md:flex-row md:text-left">
+            @if (\App\Support\Season::isChristmas())
+                {{-- Arbolito navideño con esferas que parpadean (1 dic – 6 ene) --}}
+                <svg class="xmas-tree pointer-events-none absolute bottom-0 right-2 h-28 w-24 md:right-10 md:h-56 md:w-48" viewBox="0 0 120 150" aria-hidden="true">
+                    <rect x="52" y="124" width="16" height="16" rx="2" fill="#7a4a24"/>
+                    <polygon points="60,22 98,70 22,70" fill="#2f8a3a"/>
+                    <polygon points="60,44 106,100 14,100" fill="#287a33"/>
+                    <polygon points="60,70 114,128 6,128" fill="#226b2c"/>
+                    <path d="M30 64 Q60 76 90 60 M22 94 Q60 108 100 90 M14 122 Q60 136 108 118" fill="none" stroke="#f6d36b" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+                    <g class="xmas-orn">
+                        <circle cx="48" cy="56" r="4.5" fill="#e8403a"/>
+                        <circle cx="72" cy="62" r="4.5" fill="#3b8fe8"/>
+                        <circle cx="36" cy="86" r="5" fill="#f5b92e"/>
+                        <circle cx="62" cy="92" r="5" fill="#e8403a"/>
+                        <circle cx="86" cy="84" r="5" fill="#f58fb3"/>
+                        <circle cx="26" cy="116" r="5.5" fill="#3b8fe8"/>
+                        <circle cx="52" cy="118" r="5.5" fill="#f5b92e"/>
+                        <circle cx="80" cy="114" r="5.5" fill="#e8403a"/>
+                        <circle cx="98" cy="120" r="5" fill="#7fc8f8"/>
+                    </g>
+                    <polygon class="xmas-star" points="60,4 64.7,15.5 77,16.2 67.5,24 70.6,36 60,29.4 49.4,36 52.5,24 43,16.2 55.3,15.5" fill="#ffd23f" stroke="#f5a623" stroke-width="1.2"/>
+                    <rect x="16" y="130" width="22" height="18" rx="2" fill="#d93a35"/><rect x="25" y="130" width="4" height="18" fill="#ffd23f"/>
+                    <rect x="82" y="134" width="20" height="14" rx="2" fill="#3b8fe8"/><rect x="90" y="134" width="4" height="14" fill="#fff"/>
+                </svg>
+            @endif
+
+            <div class="relative flex flex-col items-center gap-6 text-center md:flex-row md:text-left {{ \App\Support\Season::isChristmas() ? 'pb-16 md:pb-0 md:pr-52' : '' }}">
                 <div data-depth="-14">
                     <img src="{{ asset('images/logo.png') }}?v={{ filemtime(public_path('images/logo.png')) }}" alt="El Jardín de las Macetas" width="176" height="176" fetchpriority="high" data-confetti="big" title="¡Tócame!"
                         class="logo-bob h-36 w-36 shrink-0 rounded-full bg-cream-50 object-contain p-2 shadow-xl md:h-44 md:w-44">
