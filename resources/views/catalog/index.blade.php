@@ -51,6 +51,17 @@
 @endpush
 
 @section('content')
+    {{-- Aviso de la promoción vigente (panel → Promociones) --}}
+    @if ($promotion = \App\Models\Promotion::current())
+        <section class="mx-auto max-w-6xl px-4 pt-4">
+            <a href="#catalogo" class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl bg-berry-500 px-4 py-3 text-center font-bold text-white shadow transition hover:bg-berry-600">
+                <span class="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide">{{ $promotion->name }}</span>
+                <span>{{ $promotion->only_in_stock ? 'Figuras en existencia' : 'Todas las figuras' }} a <span class="font-display text-xl">${{ number_format((float) $promotion->price, 0) }}</span> c/u</span>
+                <span aria-hidden="true">↓</span>
+            </a>
+        </section>
+    @endif
+
     {{-- Hero --}}
     <section class="mx-auto max-w-6xl px-4 pt-6" data-welcome>
         <div data-parallax class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-leaf-500 to-leaf-700 px-6 py-8 text-white shadow-lg md:px-12 md:py-12">

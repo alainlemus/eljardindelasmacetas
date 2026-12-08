@@ -5,7 +5,7 @@
     $gallery = array_map($absolute, $figure->gallery);
     $desc = \Illuminate\Support\Str::limit(trim(strip_tags($figure->description ?: '')), 150, '…');
     $metaDesc = ($desc ?: $figure->name.' - maceta artesanal Funko Pop')
-        .($figure->price > 0 ? ' Precio: '.$figure->formatted_price.' MXN.' : '').' Pídela por WhatsApp.';
+        .($figure->price > 0 ? ' Precio: '.$figure->formatted_final_price.' MXN.' : '').' Pídela por WhatsApp.';
 @endphp
 
 @section('title', $figure->name.' | Maceta Funko Pop - '.config('seo.site_name'))
@@ -19,7 +19,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     @if ($figure->price > 0)
-        <meta property="product:price:amount" content="{{ number_format($figure->price, 2, '.', '') }}">
+        <meta property="product:price:amount" content="{{ number_format((float) $figure->final_price, 2, '.', '') }}">
         <meta property="product:price:currency" content="{{ config('seo.currency') }}">
     @endif
 @endsection
@@ -41,7 +41,7 @@
                         '@type' => 'Offer',
                         'url' => route('catalog.product', $figure->slug),
                         'priceCurrency' => config('seo.currency'),
-                        'price' => number_format($figure->price, 2, '.', ''),
+                        'price' => number_format((float) $figure->final_price, 2, '.', ''),
                         'availability' => $figure->stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
                         'itemCondition' => 'https://schema.org/NewCondition',
                         'seller' => ['@type' => 'Organization', 'name' => config('seo.site_name')],
@@ -105,7 +105,17 @@
                 <h1 class="mt-1 text-3xl font-semibold leading-tight md:text-4xl">{{ $figure->name }}</h1>
                 <p class="mt-1 text-sm text-clay-800/70">SKU: {{ $figure->sku }}</p>
 
-                <p class="mt-5 font-display text-5xl font-semibold text-berry-600 tabular-nums">{{ $figure->formatted_price }}</p>
+                @if ($promo = $figure->active_promotion)
+                    <div class="mt-5">
+                        <span class="inline-block rounded-full bg-berry-500 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-white">{{ $promo->name }}</span>
+                        <p class="mt-2 flex flex-wrap items-baseline gap-x-3 tabular-nums">
+                            <span class="font-display text-5xl font-semibold text-berry-600">{{ $figure->formatted_final_price }}</span>
+                            <s class="font-display text-2xl font-semibold text-clay-800/45" aria-label="Precio normal {{ $figure->formatted_price }}">{{ $figure->formatted_price }}</s>
+                        </p>
+                    </div>
+                @else
+                    <p class="mt-5 font-display text-5xl font-semibold text-berry-600 tabular-nums">{{ $figure->formatted_price }}</p>
+                @endif
 
                 <div class="mt-4">
                     @if ($figure->stock > 0)

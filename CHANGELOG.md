@@ -12,6 +12,17 @@ a `main`, la GitHub Action `release.yml` crea la etiqueta `vX.Y.Z` y el Release 
 estas notas. Fuera de producción la versión se muestra como `vX.Y.Z-dev · commit`.
 El encabezado de cada sección debe ser exacto: `## [X.Y.Z] - AAAA-MM-DD`.
 
+## [1.8.0] - 2026-12-07
+
+### Agregado
+- Promociones para todo el catálogo desde el panel (Configuración → Promociones): nombre y precio (p. ej. "Promo Navidad · $150"). Mientras está activa, cada figura muestra la etiqueta de la promoción, el precio nuevo y el normal tachado, en el catálogo y en su ficha; arriba del catálogo aparece un aviso con la promoción. Al apagarla todo regresa a su precio normal: el precio guardado de las figuras nunca se modifica.
+- La promoción puede aplicar solo a figuras en existencia (las "sobre pedido" conservan su precio) y tener fechas opcionales de inicio y fin para que empiece y termine sola. Nunca sube un precio: las figuras que ya cuestan menos se quedan igual.
+- El mensaje de "Pedir por WhatsApp", la imagen para compartir en redes y el precio que ve Google usan el precio de promoción.
+- API: cada figura incluye `promo_price` y `promo_name` (null si no aplica); `price` sigue siendo el precio normal.
+
+### Corregido
+- El botón de WhatsApp del sitio abría un chat inexistente cuando el número se capturó sin la lada del país; a los números de 10 dígitos se les antepone el 52 automáticamente.
+
 ## [1.7.0] - 2026-11-15
 
 ### Agregado
